@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import { PlanEditor } from '@/components/plan/plan-editor';
+import { WhatIfCard } from '@/components/plan/what-if-card';
+import { getConfiguredPlan } from '@/lib/current-plan';
+import { todayIso } from '@/lib/dates';
+import { getDb } from '@/lib/db/client';
+import { loadLedger } from '@/lib/db/ledger';
+import { toPlanDraft } from '@/lib/db/mappers';
+import { loadPlanBundle } from '@/lib/db/plan-repository';
+import { referenceMonthFor } from '@/lib/engine/calendar';
+
+export const metadata: Metadata = { title: 'Plano' };
+
+export default async function PlanPage() {
+  const plan = await getConfiguredPlan();
+  const db = getDb();
+  const [bundle, ledger] = await Promise.all([loadPlanBundle(db, plan), loadLedger(db, plan.id)]);
+  const draft = toPlanDraft(bundle, ledger);
+  // Hora só depois da sessão (Partial Prefetching).
+  const fromMonth = referenceMonthFor(todayIso(), plan.monthTurnDay);
+
+  return (
+    <main className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Seu plano</h1>
+        <p className="text-sm text-muted-foreground">
+          Mude valores, datas e a ordem das metas. As próximas entradas seguem o plano novo; o que já foi dividido
+          continua como está.
+        </p>
+      </header>
+      <PlanEditor draft={draft} />
+      <WhatIfCard draft={draft} fromMonth={fromMonth} />
+    </main>
+  );
+}

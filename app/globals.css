@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Zuno é só dark: os tokens ficam no :root e o <html> leva a classe "dark"
+ * para ativar as variantes dark: dos componentes do shadcn.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-card: 16px;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #0b0b0f;
+  --foreground: #ededf2;
+  --card: #15151c;
+  --card-foreground: #ededf2;
+  --popover: #15151c;
+  --popover-foreground: #ededf2;
+  /* Destaque único: verde-água para progresso e valores positivos. */
+  --primary: #2dd4bf;
+  --primary-foreground: #0b0b0f;
+  --secondary: #1e1e27;
+  --secondary-foreground: #ededf2;
+  --muted: #1e1e27;
+  --muted-foreground: #8b8b99;
+  --accent: #1e1e27;
+  --accent-foreground: #ededf2;
+  /* Vermelho só para alertas. */
+  --destructive: #f87171;
+  --border: #25252e;
+  --input: #2c2c37;
+  --ring: #2dd4bf;
+  --radius: 0.625rem;
+  /* Partes da carteira (ordem do rodízio): rampa ordinal de um só tom, validada em #15151c. */
+  --chart-1: #99f6e4;
+  --chart-2: #2dd4bf;
+  --chart-3: #14a394;
+  --chart-4: #0f766e;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
