@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { LoginForm } from '@/components/auth/login-form';
+import { OAuthButtons, OAuthButtonsSkeleton } from '@/components/auth/oauth-buttons';
+import { OAuthErrorNotice } from '@/components/auth/oauth-error-notice';
 
 export const metadata: Metadata = { title: 'Entrar' };
 
@@ -16,7 +19,15 @@ export default function LoginPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Para onde vai cada real.</h1>
         <p className="text-sm text-muted-foreground">Entre para ver a divisão do mês e onde investir.</p>
       </div>
-      <LoginForm />
+      <div className="flex flex-col gap-4">
+        <Suspense fallback={null}>
+          <OAuthErrorNotice />
+        </Suspense>
+        <Suspense fallback={<OAuthButtonsSkeleton />}>
+          <OAuthButtons />
+        </Suspense>
+        <LoginForm />
+      </div>
     </main>
   );
 }

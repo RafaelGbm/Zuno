@@ -2,7 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isAllowedEmail, supabaseEnvOrNull } from './lib/supabase/env';
 
-const PUBLIC_PATHS = ['/login', '/offline'];
+// /auth/callback: volta do Google, ainda sem sessão (a rota cria a sessão).
+const PUBLIC_PATHS = ['/login', '/offline', '/auth/callback'];
 
 /**
  * Renova a sessão do Supabase a cada requisição e manda para /login quem não

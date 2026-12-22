@@ -1,6 +1,7 @@
 import { Compass } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { ConnectedAccountsCard } from '@/components/auth/connected-accounts-card';
 import { PlanEditor } from '@/components/plan/plan-editor';
 import { WhatIfCard } from '@/components/plan/what-if-card';
 import { RemindersCard } from '@/components/reminders/reminders-card';
@@ -17,8 +18,11 @@ import { referenceMonthFor } from '@/lib/engine/calendar';
 
 export const metadata: Metadata = { title: 'Plano' };
 
-export default async function PlanPage() {
+export default async function PlanPage({ searchParams }: PageProps<'/plano'>) {
   const plan = await getConfiguredPlan();
+  // Resultado de conectar/desconectar a conta Google (volta com ?conta=...).
+  const conta = (await searchParams).conta;
+  const accountStatus = typeof conta === 'string' ? conta : null;
   const db = getDb();
   const [bundle, ledger] = await Promise.all([loadPlanBundle(db, plan), loadLedger(db, plan.id)]);
   const draft = toPlanDraft(bundle, ledger);
@@ -46,6 +50,9 @@ export default async function PlanPage() {
       <WhatIfCard draft={draft} fromMonth={fromMonth} />
       <Suspense fallback={<BlockSkeleton label="Lembretes" lines={4} />}>
         <RemindersCard plan={plan} />
+      </Suspense>
+      <Suspense fallback={<BlockSkeleton label="Contas conectadas" lines={3} />}>
+        <ConnectedAccountsCard status={accountStatus} />
       </Suspense>
     </main>
   );

@@ -190,7 +190,8 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://127.0.0.1:3100", "http://localhost:3100"],
+    // "/**" cobre a volta do Google em /auth/callback (com ?next=/plano).
+    "additional_redirect_urls": ["http://127.0.0.1:3100/**", "http://localhost:3100/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -207,7 +208,8 @@
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
     // Allow/disallow testing manual linking of accounts
-    "enable_manual_linking": false,
+    // Ligado: a tela Plano conecta uma conta Google com e-mail diferente do app.
+    "enable_manual_linking": true,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
     "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
@@ -379,19 +381,18 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
-      "apple": {
+      // Login com Google. Para testar no local: crie um "OAuth client" (Aplicativo da Web) no
+      // Google Cloud com a URI de redirecionamento http://127.0.0.1:54321/auth/v1/callback, ponha
+      // as duas variáveis abaixo em supabase/.env, troque "enabled" para true e rode
+      // `npx supabase stop && npx supabase start`.
+      "google": {
         "enabled": false,
-        "client_id": "",
-        // DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
-        "secret": "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)",
-        // Overrides the default auth callback URL derived from auth.external_url.
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
         "redirect_uri": "",
-        // Overrides the default auth provider URL. Used to support self-hosted gitlab, single-tenant Azure,
-        // or any other third-party OIDC providers.
         "url": "",
-        // If enabled, the nonce check will be skipped. Required for local sign in with Google auth.
-        "skip_nonce_check": false,
-        // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
+        // Exigido para o login com Google no Supabase local.
+        "skip_nonce_check": true,
         "email_optional": false
       }
     },
