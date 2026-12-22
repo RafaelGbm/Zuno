@@ -152,7 +152,7 @@ export function OnboardingWizard({ today }: { today: string }) {
     setPayday(value);
     const day = parsePayday(value);
     if (typeof day === 'number') {
-      update('settings', { ...form.settings, monthTurnDay: String(turnDayForPayday(day)) });
+      update('settings', { ...form.settings, monthTurnDay: String(turnDayForPayday(day)), payday: String(day) });
     }
   };
 

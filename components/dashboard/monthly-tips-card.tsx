@@ -1,4 +1,5 @@
-import { Lightbulb } from 'lucide-react';
+import { ChevronDown, Lightbulb } from 'lucide-react';
+import { todayIso } from '@/lib/dates';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import type { DashboardView, MarketStatus } from '@/lib/dashboard/view';
@@ -8,17 +9,34 @@ import { type Tip, type TipDetail, TIP_RULE_LABELS, TIPS_DISCLAIMER } from '@/li
 import { cn } from '@/lib/utils';
 import { formatBRL, formatDate, formatMonthShort, formatPercent, pluralize } from '@/lib/format';
 
-/** "Dicas do mês": onde colocar cada parte da divisão, com o cálculo por trás. */
-export function MonthlyTipsCard({ tips, market }: { tips: DashboardView['tips']; market: MarketStatus | null }) {
-  const noRates = !market?.rates;
+/**
+ * "Dicas do mês": onde colocar cada parte da divisão, com o cálculo por trás.
+ * Com `savedAt`, mostra as dicas guardadas de um mês passado (histórico), como
+ * estavam no dia, sem o aviso nem a linha de mercado de hoje.
+ */
+export function MonthlyTipsCard({
+  tips,
+  market,
+  savedAt,
+}: {
+  tips: DashboardView['tips'];
+  market: MarketStatus | null;
+  savedAt?: Date;
+}) {
+  const noRates = !savedAt && !market?.rates;
 
   return (
     <Card>
       <CardContent className="flex flex-col gap-4">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Lightbulb className="size-4 text-primary" aria-hidden />
-          Dicas do mês
-        </p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Lightbulb className="size-4 text-primary" aria-hidden />
+            Dicas do mês
+          </p>
+          {savedAt && (
+            <p className="text-xs text-muted-foreground tabular-nums">Como estavam em {formatDate(todayIso(savedAt))}</p>
+          )}
+        </div>
 
         {tips.tips.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -60,28 +78,36 @@ export function MonthlyTipsCard({ tips, market }: { tips: DashboardView['tips'];
   );
 }
 
+/**
+ * Uma dica, enxuta: nome, produto e valor à vista. A regra, o porquê e o cálculo
+ * ficam em "Saiba mais" (a linha toda abre e fecha).
+ */
 function TipItem({ tip }: { tip: Tip }) {
   return (
-    <li className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+    <li className="py-3 first:pt-0 last:pb-0">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-start justify-between gap-3 select-none [&::-webkit-details-marker]:hidden">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="font-medium">{tip.label}</p>
+            <p className="text-sm text-muted-foreground">{tip.product}</p>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-0.5">
+            <p className="font-semibold tabular-nums">{formatBRL(tip.amount)}</p>
+            <span className="flex items-center gap-0.5 text-xs text-primary">
+              <span className="group-open:hidden">Saiba mais</span>
+              <span className="hidden group-open:inline">Fechar</span>
+              <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />
+            </span>
+          </div>
+        </summary>
+        <div className="mt-3 flex flex-col gap-2 text-sm">
           <Badge variant="secondary" className="w-fit">
             {TIP_RULE_LABELS[tip.rule]}
           </Badge>
-          <p className="font-medium">{tip.label}</p>
+          <p className="text-muted-foreground">{tip.why}</p>
+          {tip.detail && <TipDetailView detail={tip.detail} />}
         </div>
-        <p className="shrink-0 font-semibold tabular-nums">{formatBRL(tip.amount)}</p>
-      </div>
-      <p className="text-sm">{tip.product}</p>
-      <p className="text-sm text-muted-foreground">{tip.why}</p>
-      {tip.detail && (
-        <details className="group text-sm">
-          <summary className="cursor-pointer text-primary select-none">Ver o cálculo</summary>
-          <div className="mt-2">
-            <TipDetailView detail={tip.detail} />
-          </div>
-        </details>
-      )}
+      </details>
     </li>
   );
 }

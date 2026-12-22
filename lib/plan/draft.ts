@@ -29,7 +29,14 @@ export const incomeSourceSchema = z.object({
 });
 
 export const expenseSchema = z.discriminatedUnion('mode', [
-  z.object({ id: rowId, name: itemName('Dê um nome ao gasto.'), mode: z.literal('fixed'), amount: positiveCents }),
+  z.object({
+    id: rowId,
+    name: itemName('Dê um nome ao gasto.'),
+    mode: z.literal('fixed'),
+    amount: positiveCents,
+    /** Acompanhar: a pessoa informa quanto gastou de verdade no mês. */
+    tracked: z.boolean().optional(),
+  }),
   z.object({
     id: rowId,
     name: itemName('Dê um nome ao gasto.'),
@@ -39,6 +46,8 @@ export const expenseSchema = z.discriminatedUnion('mode', [
       .int('Use no máximo duas casas decimais.')
       .min(1, 'Informe uma porcentagem maior que zero.')
       .max(10_000, 'Use no máximo 100%.'),
+    /** Acompanhar: a pessoa informa quanto gastou de verdade no mês. */
+    tracked: z.boolean().optional(),
   }),
   /** Conta anual (IPVA, seguro): o app junta um pouco por mês até o mês do vencimento. */
   z.object({
@@ -144,6 +153,8 @@ export const settingsSchema = z.object({
   monthTurnDay: z.number().int().min(1, 'Use um dia de 1 a 31.').max(31, 'Use um dia de 1 a 31.'),
   /** Rendimento líquido mensal estimado das metas (fração). */
   goalMonthlyYield: z.number().min(0, 'O rendimento não pode ser negativo.').max(0.05, 'Rendimento alto demais.'),
+  /** Dia em que o salário costuma cair (null = não informado). Usado nos lembretes. */
+  payday: z.number().int().min(1, 'Use um dia de 1 a 31.').max(31, 'Use um dia de 1 a 31.').nullable().optional(),
 });
 
 /** Seções do plano: cada uma é salva de uma vez na tela Plano. */

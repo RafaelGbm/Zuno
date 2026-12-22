@@ -141,6 +141,7 @@ export async function savePlanDraft(db: Db, planId: string, input: PlanDraft, to
         .set({
           monthTurnDay: draft.settings.monthTurnDay,
           goalMonthlyYield: draft.settings.goalMonthlyYield,
+          payday: draft.settings.payday ?? null,
           emergencyTarget: draft.emergencyFund.target,
           emergencyTargetAfterLoan: draft.emergencyFund.targetAfterLoan,
           emergencyInitialBalance: draft.emergencyFund.saved,
@@ -189,6 +190,7 @@ async function saveRules(tx: Tx, bundle: PlanBundle, draft: PlanDraft, now: Date
       amount: expense.mode === 'fixed' ? expense.amount : expense.mode === 'annual' ? expense.annualAmount : null,
       percentBp: expense.mode === 'percent' ? expense.percentBp : null,
       dueMonth: expense.mode === 'annual' ? expense.dueMonth : null,
+      tracked: expense.mode !== 'annual' && (expense.tracked ?? false),
     };
     if (expense.id) {
       kept.add(expense.id);

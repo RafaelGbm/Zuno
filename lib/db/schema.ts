@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   date,
   index,
@@ -53,6 +54,8 @@ export const portfolioMode = pgEnum('portfolio_mode', ['rebalance', 'split']);
 /** Por que a carteira escolheu a parte (ver `PortfolioPick` no motor). */
 export const portfolioPick = pgEnum('portfolio_pick', ['accumulating', 'rebalance', 'rotation', 'opportunity', 'split']);
 export const loanStatus = pgEnum('loan_status', ['planned', 'active', 'paid']);
+export const balanceTarget = pgEnum('balance_target', ['emergency_fund', 'goal', 'portfolio']);
+export const reminderKind = pgEnum('reminder_kind', ['payday', 'month_close']);
 export const marketSnapshotKind = pgEnum('market_snapshot_kind', ['rate', 'quote', 'fixed_income']);
 
 export const plans = pgTable(
@@ -70,6 +73,12 @@ export const plans = pgTable(
     emergencyTargetAfterLoan: money(),
     emergencyInitialBalance: money().notNull().default(0),
     portfolioMode: portfolioMode().notNull().default('rebalance'),
+    /** Dia em que o salário costuma cair (null = não informado). Usado nos lembretes. */
+    payday: smallint(),
+    /** Lembrete no dia do salário. */
+    remindPayday: boolean().notNull().default(true),
+    /** Lembrete na véspera da virada do mês. */
+    remindClose: boolean().notNull().default(true),
     /** Quando a pessoa terminou as perguntas iniciais. Null = ainda não configurou o plano. */
     onboardedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
@@ -78,6 +87,7 @@ export const plans = pgTable(
   (t) => [
     unique('plans_user_id_key').on(t.userId),
     check('plans_month_turn_day_range', sql`${t.monthTurnDay} between 1 and 31`),
+    check('plans_payday_range', sql`${t.payday} is null or ${t.payday} between 1 and 31`),
   ],
 ).enableRLS();
 
@@ -120,6 +130,8 @@ export const allocationRules = pgTable(
     percentBp: integer(),
     /** Conta anual (IPVA, seguro): mês do vencimento (1 a 12). Com ele, `amount` é o valor do ano. */
     dueMonth: smallint(),
+    /** Gasto acompanhado: a pessoa informa o total gasto no mês (não vale para conta anual). */
+    tracked: boolean().notNull().default(false),
     /** Gasto removido: some das próximas divisões, mas o histórico continua apontando para ele. */
     archivedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
@@ -139,6 +151,7 @@ export const allocationRules = pgTable(
       'allocation_rules_due_month',
       sql`${t.dueMonth} is null or (${t.kind} = 'expense' and ${t.amount} is not null and ${t.dueMonth} between 1 and 12)`,
     ),
+    check('allocation_rules_tracked', sql`not ${t.tracked} or (${t.kind} = 'expense' and ${t.dueMonth} is null)`),
   ],
 ).enableRLS();
 
@@ -314,6 +327,95 @@ export const monthlyTips = pgTable(
   (t) => [index('monthly_tips_plan_month_idx').on(t.planId, t.referenceMonth)],
 ).enableRLS();
 
+/**
+ * Saldo de verdade informado pela pessoa (Fase 3): reserva e metas em centavos, partes da
+ * carteira em quantidade. O motor transforma cada um num offset sobre as transferências.
+ */
+export const balanceReports = pgTable(
+  'balance_reports',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    planId: uuid()
+      .notNull()
+      .references(() => plans.id, { onDelete: 'cascade' }),
+    target: balanceTarget().notNull(),
+    goalId: uuid().references(() => goals.id, { onDelete: 'cascade' }),
+    slot: portfolioSlot(),
+    amount: money(),
+    quantity: numeric({ precision: 18, scale: 6, mode: 'number' }),
+    reportedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('balance_reports_plan_idx').on(t.planId, t.reportedAt),
+    check(
+      'balance_reports_target',
+      sql`(${t.target} = 'emergency_fund' and ${t.goalId} is null and ${t.slot} is null and ${t.amount} is not null and ${t.quantity} is null)
+        or (${t.target} = 'goal' and ${t.goalId} is not null and ${t.slot} is null and ${t.amount} is not null and ${t.quantity} is null)
+        or (${t.target} = 'portfolio' and ${t.goalId} is null and ${t.slot} is not null and ${t.amount} is null and ${t.quantity} is not null)`,
+    ),
+    check('balance_reports_non_negative', sql`coalesce(${t.amount}, 0) >= 0 and coalesce(${t.quantity}, 0) >= 0`),
+  ],
+).enableRLS();
+
+/** Total gasto no mês num gasto acompanhado (regra 7). Um por gasto e mês. */
+export const expenseActuals = pgTable(
+  'expense_actuals',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    planId: uuid()
+      .notNull()
+      .references(() => plans.id, { onDelete: 'cascade' }),
+    ruleId: uuid()
+      .notNull()
+      .references(() => allocationRules.id, { onDelete: 'cascade' }),
+    /** Nome do gasto na época. */
+    label: text().notNull(),
+    referenceMonth: date({ mode: 'string' }).notNull(),
+    amount: money().notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique('expense_actuals_rule_month_key').on(t.ruleId, t.referenceMonth),
+    index('expense_actuals_plan_month_idx').on(t.planId, t.referenceMonth),
+    check('expense_actuals_amount_non_negative', sql`${t.amount} >= 0`),
+  ],
+).enableRLS();
+
+/** Aparelhos que aceitaram notificações (Web Push). */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    planId: uuid()
+      .notNull()
+      .references(() => plans.id, { onDelete: 'cascade' }),
+    endpoint: text().notNull(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    userAgent: text(),
+    lastSentAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [unique('push_subscriptions_endpoint_key').on(t.endpoint), index('push_subscriptions_plan_idx').on(t.planId)],
+).enableRLS();
+
+/** Lembretes já enviados: um de cada tipo por mês, mesmo que o agendador rode duas vezes. */
+export const reminderDeliveries = pgTable(
+  'reminder_deliveries',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    planId: uuid()
+      .notNull()
+      .references(() => plans.id, { onDelete: 'cascade' }),
+    kind: reminderKind().notNull(),
+    referenceMonth: date({ mode: 'string' }).notNull(),
+    sentAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('reminder_deliveries_key').on(t.planId, t.kind, t.referenceMonth)],
+).enableRLS();
+
 export type PlanRow = typeof plans.$inferSelect;
 export type IncomeSourceRow = typeof incomeSources.$inferSelect;
 export type AllocationRuleRow = typeof allocationRules.$inferSelect;
@@ -323,3 +425,6 @@ export type AllocationRow = typeof allocations.$inferSelect;
 export type PortfolioPositionRow = typeof portfolioPositions.$inferSelect;
 export type LoanRow = typeof loans.$inferSelect;
 export type MarketSnapshotRow = typeof marketSnapshots.$inferSelect;
+export type BalanceReportRow = typeof balanceReports.$inferSelect;
+export type ExpenseActualRow = typeof expenseActuals.$inferSelect;
+export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;

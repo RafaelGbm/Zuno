@@ -14,6 +14,7 @@ import type {
 import { SLOT_ROTATION } from '../engine/portfolio';
 import type { PlannedLoan } from '../engine/goals';
 import type { ExpenseDraft, GoalDraft, PlanDraft } from '../plan/draft';
+import type { Reconciliation } from './reconciliation';
 import type {
   AllocationRuleRow,
   GoalRow,
@@ -45,11 +46,15 @@ export interface Balances {
   portfolioQuantity: Partial<Record<PortfolioSlot, number>>;
 }
 
-/** Saldos das transferências: "committed" conta pendentes + feitas; "done" só as feitas. */
+/**
+ * Saldos das transferências: "committed" conta pendentes + feitas; "done" só as feitas.
+ * Os dois já trazem o offset dos saldos informados (saldo real), detalhado em `reconciliation`.
+ */
 export interface Ledger {
   committed: Balances;
   done: Balances;
   portfolioHistory: PortfolioContribution[];
+  reconciliation: Reconciliation;
 }
 
 export function emptyBalances(): Balances {
@@ -217,11 +222,13 @@ export function toPlanDraft(bundle: PlanBundle, ledger: Ledger): PlanDraft {
     expenses: bundle.rules
       .filter((rule) => rule.kind === 'expense')
       .map((rule): ExpenseDraft => {
-        if (rule.percentBp !== null) return { id: rule.id, name: rule.label, mode: 'percent', percentBp: rule.percentBp };
+        if (rule.percentBp !== null) {
+          return { id: rule.id, name: rule.label, mode: 'percent', percentBp: rule.percentBp, tracked: rule.tracked };
+        }
         if (rule.dueMonth !== null) {
           return { id: rule.id, name: rule.label, mode: 'annual', annualAmount: rule.amount ?? 0, dueMonth: rule.dueMonth };
         }
-        return { id: rule.id, name: rule.label, mode: 'fixed', amount: rule.amount ?? 0 };
+        return { id: rule.id, name: rule.label, mode: 'fixed', amount: rule.amount ?? 0, tracked: rule.tracked };
       }),
     emergencyFund: {
       saved: bundle.plan.emergencyInitialBalance,
@@ -244,6 +251,10 @@ export function toPlanDraft(bundle: PlanBundle, ledger: Ledger): PlanDraft {
       })),
     },
     goals: bundle.goals.map((goal) => toGoalDraft(goal, bundle.loan, ledger)),
-    settings: { monthTurnDay: bundle.plan.monthTurnDay, goalMonthlyYield: bundle.plan.goalMonthlyYield },
+    settings: {
+      monthTurnDay: bundle.plan.monthTurnDay,
+      goalMonthlyYield: bundle.plan.goalMonthlyYield,
+      payday: bundle.plan.payday,
+    },
   };
 }

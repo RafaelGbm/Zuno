@@ -4,7 +4,8 @@ import { loadLedger } from '../db/ledger';
 import { dateToYearMonth, yearMonthToDate } from '../db/mappers';
 import { loadPlanBundle } from '../db/plan-repository';
 import { allocations, incomes, type PlanRow } from '../db/schema';
-import { referenceMonthFor } from '../engine/calendar';
+import { loadMonthSpending, toMonthSpending } from '../db/tracking';
+import { addMonths, referenceMonthFor } from '../engine/calendar';
 import type { YearMonth } from '../engine/types';
 import { loadPlanMarketData } from '../market/snapshot';
 import type { MarketData } from '../market/types';
@@ -69,6 +70,8 @@ export async function loadDashboard(plan: PlanRow, today: string, options: LoadD
   ]);
 
   const toRow = (row: (typeof pending)[number]): ChecklistRow => ({ ...row, month: dateToYearMonth(row.month) });
+  const previousMonth = addMonths(month, -1);
+  const previousSpending = toMonthSpending(previousMonth, await loadMonthSpending(db, bundle, previousMonth));
 
   return buildDashboard({
     bundle,
@@ -78,5 +81,6 @@ export async function loadDashboard(plan: PlanRow, today: string, options: LoadD
     monthAllocations: monthAllocations.map(toRow),
     pending: pending.map(toRow),
     market,
+    previousSpending,
   });
 }

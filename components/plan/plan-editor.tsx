@@ -195,6 +195,10 @@ export function PlanEditor({ draft }: { draft: PlanDraft }) {
           <div className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
             <SummaryRow label="Virada do mês" value={`Dia ${draft.settings.monthTurnDay}`} />
             <SummaryRow
+              label="Dia do salário"
+              value={draft.settings.payday == null ? 'Não informado' : `Dia ${draft.settings.payday}`}
+            />
+            <SummaryRow
               label="Rendimento estimado das metas"
               value={`${monthlyRateToInput(draft.settings.goalMonthlyYield)}% ao mês`}
             />

@@ -11,6 +11,7 @@ import {
   portfolioGaps,
   splitPortfolioContribution,
 } from '../engine/portfolio';
+import type { MonthSpending } from '../engine/spending';
 import { buildMonthlyTips, type MonthlyTips, type TipLine } from '../engine/tips';
 import type {
   Cents,
@@ -72,6 +73,8 @@ export interface DashboardInput {
   pending: ChecklistRow[];
   /** null = sem dados de mercado (preços do plano e dicas sem números). */
   market: MarketData | null;
+  /** Gasto real do mês anterior (regra 7, gastar bem). */
+  previousSpending?: MonthSpending | null;
 }
 
 export interface CurrentGoalView {
@@ -363,6 +366,7 @@ export function buildDashboard(input: DashboardInput): DashboardView {
     portfolioMode,
     portfolioChanges: changes,
     extraIncome: input.monthIncomes.filter((income) => income.kind === 'extra').reduce((sum, income) => sum + income.amount, 0),
+    previousSpending: input.previousSpending ?? null,
   });
 
   return {

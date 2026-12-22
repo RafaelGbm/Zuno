@@ -62,7 +62,7 @@ describe('formulário do plano', () => {
     const leisure = form.expenses[2];
     if (leisure) Object.assign(leisure, { mode: 'percent', percent: '5' });
     const result = parsePlanSection('expenses', form.expenses);
-    expect(result.ok && result.value[2]).toEqual({ name: 'Lazer', mode: 'percent', percentBp: 500 });
+    expect(result.ok && result.value[2]).toEqual({ name: 'Lazer', mode: 'percent', percentBp: 500, tracked: false });
   });
 
   it('regra entre seções aparece como erro geral', () => {
@@ -100,7 +100,7 @@ describe('perguntas iniciais', () => {
     const filled = parsePlanForm(form);
     expect(filled.ok).toBe(true);
     if (filled.ok) {
-      expect(filled.value.settings).toEqual({ monthTurnDay: 25, goalMonthlyYield: 0.0085 });
+      expect(filled.value.settings).toEqual({ monthTurnDay: 25, goalMonthlyYield: 0.0085, payday: null });
       expect(filled.value.emergencyFund).toEqual({ saved: 0, target: 0, targetAfterLoan: null, monthly: 0 });
     }
   });
@@ -147,10 +147,39 @@ describe('conta anual no formulário', () => {
     const form = toPlanForm(EXAMPLE_PLAN);
     const expenses = [
       ...form.expenses,
-      { key: 'novo', name: 'Seguro', mode: 'annual' as const, amount: '', percent: '', annualAmount: '', dueMonth: '' },
+      { key: 'novo', name: 'Seguro', mode: 'annual' as const, amount: '', percent: '', annualAmount: '', dueMonth: '', tracked: false },
     ];
     const result = parseSectionInPlan('expenses', expenses, EXAMPLE_PLAN);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(['expenses.3.annualAmount', 'expenses.3.dueMonth']);
+  });
+});
+
+describe('acompanhamento no formulário', () => {
+  it('gasto acompanhado vai para o rascunho; conta anual nunca é acompanhada', () => {
+    const form = toPlanForm(EXAMPLE_PLAN);
+    const leisure = form.expenses[2];
+    if (leisure) leisure.tracked = true;
+    form.expenses.push({ key: 'ipva', name: 'IPVA', mode: 'annual', amount: '', percent: '', annualAmount: '2.400,00', dueMonth: '3', tracked: true });
+    const result = parsePlanSection('expenses', form.expenses);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value[2]).toMatchObject({ name: 'Lazer', tracked: true });
+      expect(result.value[3]).not.toHaveProperty('tracked');
+      expect(toPlanForm({ ...EXAMPLE_PLAN, expenses: result.value }).expenses[3]?.tracked).toBe(false);
+    }
+  });
+
+  it('dia do salário: vazio vira null e precisa ser de 1 a 31', () => {
+    const form = toPlanForm(EXAMPLE_PLAN);
+    expect(form.settings.payday).toBe('');
+    form.settings.payday = '30';
+    const ok = parsePlanSection('settings', form.settings);
+    expect(ok.ok && ok.value.payday).toBe(30);
+
+    form.settings.payday = '40';
+    const bad = parsePlanSection('settings', form.settings);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors['settings.payday']).toBe('Use um dia de 1 a 31.');
   });
 });

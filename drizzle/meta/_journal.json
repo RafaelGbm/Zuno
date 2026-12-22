@@ -36,6 +36,13 @@
       "when": 1797885069301,
       "tag": "0004_annual_expense_and_portfolio_pick",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797887248948,
+      "tag": "0005_tracking",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { percentOf } from '@/lib/engine/allocate';
 import type { Cents } from '@/lib/engine/types';
 import { formatBRL, monthName, parseBRL } from '@/lib/format';
@@ -125,7 +126,7 @@ export function ExpensesEditor({
   const add = (item: Partial<ExpenseForm> = {}) =>
     onChange([
       ...value,
-      { key: newKey('gasto'), name: '', mode: 'fixed', amount: '', percent: '', annualAmount: '', dueMonth: '', ...item },
+      { key: newKey('gasto'), name: '', mode: 'fixed', amount: '', percent: '', annualAmount: '', dueMonth: '', tracked: false, ...item },
     ]);
 
   const total = expensesTotal(value, monthlyIncome);
@@ -221,6 +222,21 @@ export function ExpensesEditor({
                     options={MONTH_OPTIONS}
                   />
                 </div>
+              )}
+              {expense.mode !== 'annual' && (
+                <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+                  <Checkbox
+                    checked={expense.tracked}
+                    onCheckedChange={(checked) => update(index, { tracked: checked === true })}
+                    className="mt-0.5"
+                  />
+                  <span className="flex flex-col gap-0.5">
+                    <span>Acompanhar quanto gastou</span>
+                    <span className="text-xs text-muted-foreground">
+                      No fim do mês você informa o total e o app compara com o planejado.
+                    </span>
+                  </span>
+                </label>
               )}
             </li>
           );

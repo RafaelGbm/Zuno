@@ -17,9 +17,11 @@ export default function Loading() {
           <SkeletonCard lines={4} tall />
           <SkeletonCard lines={5} />
           <SkeletonCard lines={4} />
+          <SkeletonCard lines={2} chart />
         </div>
         <div className="flex flex-col gap-4">
           <SkeletonCard lines={3} />
+          <SkeletonCard lines={4} />
           <SkeletonCard lines={4} />
         </div>
       </div>
@@ -27,12 +29,13 @@ export default function Loading() {
   );
 }
 
-function SkeletonCard({ lines, tall = false }: { lines: number; tall?: boolean }) {
+function SkeletonCard({ lines, tall = false, chart = false }: { lines: number; tall?: boolean; chart?: boolean }) {
   return (
     <Card>
       <CardContent className="flex flex-col gap-3">
         <Skeleton className="h-4 w-28" />
         {tall && <Skeleton className="h-10 w-48" />}
+        {chart && <Skeleton className="h-44 w-full rounded-xl" />}
         {Array.from({ length: lines }, (_, index) => (
           <Skeleton key={index} className="h-4" style={{ width: `${90 - index * 12}%` }} />
         ))}

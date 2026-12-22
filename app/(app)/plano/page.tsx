@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { PlanEditor } from '@/components/plan/plan-editor';
 import { WhatIfCard } from '@/components/plan/what-if-card';
+import { RemindersCard } from '@/components/reminders/reminders-card';
+import { BlockSkeleton } from '@/components/tracking/block';
 import { getConfiguredPlan } from '@/lib/current-plan';
 import { todayIso } from '@/lib/dates';
 import { getDb } from '@/lib/db/client';
@@ -30,6 +33,9 @@ export default async function PlanPage() {
       </header>
       <PlanEditor draft={draft} />
       <WhatIfCard draft={draft} fromMonth={fromMonth} />
+      <Suspense fallback={<BlockSkeleton label="Lembretes" lines={4} />}>
+        <RemindersCard plan={plan} />
+      </Suspense>
     </main>
   );
 }

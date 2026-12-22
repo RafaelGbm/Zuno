@@ -55,7 +55,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tudo menos arquivos estáticos, ícones, manifest, service worker e página offline.
-    '/((?!_next/static|_next/image|favicon.ico|icon|icons/|apple-icon|manifest.webmanifest|sw.js|offline|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    // Tudo menos arquivos estáticos, ícones, manifest, service worker, página offline e a rota
+    // do agendador (que se protege com o CRON_SECRET).
+    '/((?!_next/static|_next/image|favicon.ico|icon|icons/|apple-icon|manifest.webmanifest|sw.js|offline|api/cron/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

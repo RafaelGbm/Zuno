@@ -163,17 +163,19 @@ async function refresh(db: DbOrTx, input: RefreshInput): Promise<MarketData> {
 
   if (inserts.length === 0) return cached;
 
+  // A hora da busca vem do mesmo relógio que decide se o dado é de hoje.
+  const fetchedAt = new Date(now());
   try {
     await db
       .insert(marketSnapshots)
-      .values(inserts)
+      .values(inserts.map((row) => ({ ...row, fetchedAt })))
       .onConflictDoUpdate({
         target: [marketSnapshots.planId, marketSnapshots.kind, marketSnapshots.key, marketSnapshots.referenceDate],
         set: {
           value: sql`excluded.value`,
           change30d: sql`excluded.change30d`,
           source: sql`excluded.source`,
-          fetchedAt: sql`now()`,
+          fetchedAt: sql`excluded.fetched_at`,
         },
       });
   } catch (error) {
@@ -181,7 +183,6 @@ async function refresh(db: DbOrTx, input: RefreshInput): Promise<MarketData> {
     console.warn('[market] Não consegui gravar o cache de mercado:', error);
   }
 
-  const fetchedAt = new Date(now());
   return marketDataFromRows([...rows, ...inserts.map((row) => ({ ...row, fetchedAt }))], { tickers, today, brapi });
 }
 

@@ -225,6 +225,16 @@ export function SettingsEditor({ value, onChange, errors }: EditorProps<Settings
         hint="A partir deste dia, a entrada conta para o mês seguinte (ex.: salário do dia 30 conta para o mês que vem)."
       />
       <SuffixField
+        label="Dia do salário"
+        suffix="º dia"
+        inputMode="numeric"
+        placeholder="Opcional"
+        value={value.payday}
+        onChange={(payday) => onChange({ ...value, payday })}
+        error={errors['settings.payday']}
+        hint="Usado no lembrete do dia do salário. Se cair num dia que o mês não tem, vale o último dia."
+      />
+      <SuffixField
         label="Rendimento estimado das metas"
         suffix="% ao mês"
         value={value.goalYield}

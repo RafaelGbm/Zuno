@@ -1,5 +1,5 @@
-import { formatBRL, formatMonthShort, formatPercent } from '../format';
-import { addMonths, monthsBetween } from './calendar';
+import { formatBRL, formatMonthShort, formatPercent, monthName } from '../format';
+import { addMonths, monthsBetween, parseYearMonth } from './calendar';
 import {
   annualToMonthly,
   bestAvailable,
@@ -16,6 +16,7 @@ import {
 } from './fixed-income';
 import { simulateLoan } from './loan';
 import { OPPORTUNITY_DROP } from './portfolio';
+import type { MonthSpending } from './spending';
 import type {
   Cents,
   Destination,
@@ -40,6 +41,7 @@ export type TipRule =
   | 'portfolio_quarters'
   | 'opportunity'
   | 'extra_income'
+  | 'spend_well'
   | 'discipline';
 
 /** Tag de cada regra, como aparece na tela. */
@@ -50,6 +52,7 @@ export const TIP_RULE_LABELS: Record<TipRule, string> = {
   portfolio_quarters: 'Carteira em 4 partes',
   opportunity: 'Caixa para oportunidades',
   extra_income: 'Renda extra',
+  spend_well: 'Gastar bem',
   discipline: 'Longo prazo',
 };
 
@@ -152,6 +155,8 @@ export interface TipsInput {
   /** Renda extra recebida no mês. */
   extraIncome: Cents;
   fixedIncome?: FixedIncomeOptions;
+  /** Gasto real do mês anterior (só os gastos acompanhados). */
+  previousSpending?: MonthSpending | null;
 }
 
 const DAILY_LIQUIDITY_PRODUCTS: readonly FixedIncomeProduct[] = ['tesouro_selic', 'cdb', 'savings'];
@@ -411,7 +416,8 @@ const TIP_ORDER: Record<TipRule, number> = {
   opportunity: 3,
   portfolio_quarters: 4,
   extra_income: 5,
-  discipline: 6,
+  spend_well: 6,
+  discipline: 7,
 };
 
 /**
@@ -479,6 +485,8 @@ function buildNotes(input: TipsInput, tips: Tip[]): TipNote[] {
     });
   }
 
+  notes.push(...spendingNotes(input.previousSpending ?? null));
+
   if (tips.some((tip) => tip.destination === 'portfolio')) {
     notes.push({
       rule: 'discipline',
@@ -487,6 +495,21 @@ function buildNotes(input: TipsInput, tips: Tip[]): TipNote[] {
   }
 
   return notes;
+}
+
+/**
+ * Regra 7 (gastar bem): gasto acompanhado que passou do planejado no mês anterior vira um
+ * aviso, sem julgamento.
+ */
+function spendingNotes(spending: MonthSpending | null): TipNote[] {
+  if (!spending) return [];
+  const month = monthName(parseYearMonth(spending.month).month);
+  return spending.checks
+    .filter((check) => check.status === 'over')
+    .map((check) => ({
+      rule: 'spend_well' as const,
+      text: `Em ${month}, ${check.label} passou ${formatBRL(check.over)} do planejado (${formatBRL(check.actual)} de ${formatBRL(check.planned)}). Acontece: vale ficar de olho neste mês ou ajustar o valor no plano.`,
+    }));
 }
 
 /** Resumo de uma linha, ex.: "3 dicas: Reserva primeiro (R$ 350), Dinheiro com data (R$ 3.500)...". */

@@ -4,14 +4,16 @@ import { annualCycle } from '../engine/calendar';
 import type { MonthToDate, PortfolioContribution, YearMonth } from '../engine/types';
 import type { DbOrTx } from './client';
 import { dateToYearMonth, emptyBalances, type Balances, type Ledger, yearMonthToDate } from './mappers';
+import { applyReconciliation, loadReconciliation } from './reconciliation';
 import { allocations, incomes } from './schema';
 
 /**
- * Saldos derivados das transferências (allocations). Nada de saldo "solto" no
- * banco: o que foi dividido é a fonte da verdade.
+ * Saldos derivados das transferências (allocations), mais o offset dos saldos informados
+ * pela pessoa (rendimento e o que mudou fora do app). O que foi dividido continua sendo a
+ * fonte da verdade; o saldo informado só corrige a diferença.
  */
 export async function loadLedger(db: DbOrTx, planId: string): Promise<Ledger> {
-  const [totals, portfolioRows] = await Promise.all([
+  const [totals, portfolioRows, reconciliation] = await Promise.all([
     db
       .select({
         destination: allocations.destination,
@@ -35,6 +37,7 @@ export async function loadLedger(db: DbOrTx, planId: string): Promise<Ledger> {
       .innerJoin(incomes, eq(incomes.id, allocations.incomeId))
       .where(and(eq(allocations.planId, planId), eq(allocations.destination, 'portfolio')))
       .orderBy(asc(incomes.referenceMonth), asc(incomes.createdAt), asc(allocations.position)),
+    loadReconciliation(db, planId),
   ]);
 
   const committed = emptyBalances();
@@ -73,7 +76,11 @@ export async function loadLedger(db: DbOrTx, planId: string): Promise<Ledger> {
       spent: row.spent ?? 0,
     }));
 
-  return { committed, done, portfolioHistory };
+  // Saldo real: o offset dos saldos informados vale para o comprometido e para o feito.
+  applyReconciliation(committed, reconciliation);
+  applyReconciliation(done, reconciliation);
+
+  return { committed, done, portfolioHistory, reconciliation };
 }
 
 /**

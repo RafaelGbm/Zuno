@@ -13,9 +13,9 @@ export const EXAMPLE_PLAN: PlanDraft = {
     { name: 'Estágio', amount: 150_000 },
   ],
   expenses: [
-    { name: 'Dízimo', mode: 'percent', percentBp: 1_000 },
-    { name: 'Custos do dia a dia', mode: 'fixed', amount: 15_000 },
-    { name: 'Lazer', mode: 'fixed', amount: 30_000 },
+    { name: 'Dízimo', mode: 'percent', percentBp: 1_000, tracked: false },
+    { name: 'Custos do dia a dia', mode: 'fixed', amount: 15_000, tracked: false },
+    { name: 'Lazer', mode: 'fixed', amount: 30_000, tracked: false },
   ],
   emergencyFund: { saved: 0, target: 600_000, targetAfterLoan: 2_000_000, monthly: 35_000 },
   portfolio: {
@@ -42,5 +42,5 @@ export const EXAMPLE_PLAN: PlanDraft = {
       },
     },
   ],
-  settings: { monthTurnDay: 25, goalMonthlyYield: 0.0085 },
+  settings: { monthTurnDay: 25, goalMonthlyYield: 0.0085, payday: null },
 };

@@ -36,6 +36,8 @@ export interface ExpenseForm {
   /** Conta anual: valor do ano e mês do vencimento ("1" a "12", vazio = não escolhido). */
   annualAmount: string;
   dueMonth: string;
+  /** Acompanhar o gasto real (não vale para conta anual). */
+  tracked: boolean;
 }
 
 export interface EmergencyFundForm {
@@ -93,6 +95,8 @@ export interface SettingsForm {
   monthTurnDay: string;
   /** Rendimento mensal estimado das metas, em % ao mês. */
   goalYield: string;
+  /** Dia do salário (vazio = não informado). */
+  payday: string;
 }
 
 export interface PlanForm {
@@ -229,6 +233,7 @@ export function toPlanForm(draft: PlanDraft): PlanForm {
       percent: expense.mode === 'percent' ? bpToInput(expense.percentBp) : '',
       annualAmount: expense.mode === 'annual' ? centsToInput(expense.annualAmount) : '',
       dueMonth: expense.mode === 'annual' ? String(expense.dueMonth) : '',
+      tracked: expense.mode !== 'annual' && (expense.tracked ?? false),
     })),
     emergencyFund: {
       saved: optionalMoneyInput(draft.emergencyFund.saved),
@@ -254,6 +259,7 @@ export function toPlanForm(draft: PlanDraft): PlanForm {
     settings: {
       monthTurnDay: String(draft.settings.monthTurnDay),
       goalYield: monthlyRateToInput(draft.settings.goalMonthlyYield),
+      payday: draft.settings.payday == null ? '' : String(draft.settings.payday),
     },
   };
 }
@@ -312,9 +318,9 @@ const sectionCandidates = {
       const base = { ...(expense.id ? { id: expense.id } : {}), name: expense.name };
       switch (expense.mode) {
         case 'fixed':
-          return { ...base, mode: 'fixed' as const, amount: requiredMoney(expense.amount) };
+          return { ...base, mode: 'fixed' as const, amount: requiredMoney(expense.amount), tracked: expense.tracked };
         case 'percent':
-          return { ...base, mode: 'percent' as const, percentBp: parsePercentBp(expense.percent) };
+          return { ...base, mode: 'percent' as const, percentBp: parsePercentBp(expense.percent), tracked: expense.tracked };
         case 'annual':
           return {
             ...base,
@@ -350,6 +356,7 @@ const sectionCandidates = {
     return {
       monthTurnDay: form.monthTurnDay.trim() === '' ? undefined : Number(form.monthTurnDay),
       goalMonthlyYield: yieldPercent === undefined ? undefined : Number((yieldPercent / 100).toFixed(8)),
+      payday: form.payday.trim() === '' ? null : Number(form.payday),
     };
   },
 } satisfies { [K in PlanSection]: (form: PlanForm[K]) => unknown };

@@ -6,7 +6,8 @@ import type { MarketData } from './types';
  * valendo para o que não tem cotação (Tesouro Selic, ou sem token da brapi).
  */
 
-function quoteFor(position: Pick<PortfolioPosition, 'ticker'>, market: MarketData | null) {
+/** Cotação do dia de uma parte da carteira (undefined sem cotação). */
+export function quoteFor(position: Pick<PortfolioPosition, 'ticker'>, market: MarketData | null) {
   return market?.quotes[position.ticker.trim().toUpperCase()];
 }
 

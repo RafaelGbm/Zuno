@@ -251,6 +251,30 @@ describe('buildMonthlyTips: geral', () => {
   });
 });
 
+describe('buildMonthlyTips: gastar bem', () => {
+  const spending = {
+    month: '2026-12',
+    checks: [
+      { ruleId: 'lazer', label: 'Lazer', planned: 30_000, actual: 42_000, status: 'over' as const, over: 12_000, left: 0 },
+      { ruleId: 'mercado', label: 'Mercado', planned: 80_000, actual: 70_000, status: 'within' as const, over: 0, left: 10_000 },
+    ],
+  };
+
+  it('gasto acompanhado que passou no mês anterior vira um aviso sem julgamento', () => {
+    const { notes } = buildMonthlyTips(input({ previousSpending: spending }));
+    const spendNotes = notes.filter((note) => note.rule === 'spend_well');
+    expect(spendNotes).toHaveLength(1);
+    expect(spendNotes[0]?.text.replace(/\s/g, ' ')).toBe(
+      'Em dezembro, Lazer passou R$ 120 do planejado (R$ 420 de R$ 300). Acontece: vale ficar de olho neste mês ou ajustar o valor no plano.',
+    );
+  });
+
+  it('sem gasto real informado, sem aviso', () => {
+    const { notes } = buildMonthlyTips(input({ previousSpending: null }));
+    expect(notes.some((note) => note.rule === 'spend_well')).toBe(false);
+  });
+});
+
 describe('summarizeTips', () => {
   it('resume em uma linha', () => {
     const tips = buildMonthlyTips(

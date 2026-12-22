@@ -8,3 +8,8 @@ export * from './describe';
 export * from './fixed-income';
 export * from './pace';
 export * from './tips';
+export * from './reconcile';
+export * from './performance';
+export * from './spending';
+export * from './month-close';
+export * from './wealth';
