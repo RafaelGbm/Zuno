@@ -43,6 +43,13 @@
       "when": 1797887248948,
       "tag": "0005_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797963096936,
+      "tag": "0006_tour",
+      "breakpoints": true
     }
   ]
 }

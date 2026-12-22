@@ -37,7 +37,7 @@ export default async function HistoryPage() {
           </CardContent>
         </Card>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {months.map((month) => (
             <li key={month.month}>
               <HistoryMonthCard month={month} />

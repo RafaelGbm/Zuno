@@ -6,9 +6,9 @@ import { usePathname } from 'next/navigation';
 import { Suspense } from 'react';
 
 const LINKS = [
-  { href: '/', label: 'Início' },
-  { href: '/historico', label: 'Histórico' },
-  { href: '/plano', label: 'Plano' },
+  { href: '/', label: 'Início', tour: undefined },
+  { href: '/historico', label: 'Histórico', tour: 'historico' },
+  { href: '/plano', label: 'Plano', tour: 'plano' },
 ];
 
 /**
@@ -38,6 +38,7 @@ function LinkList({ pathname }: { pathname: string | null }) {
             key={link.href}
             href={link.href}
             aria-current={active ? 'page' : undefined}
+            data-tour={link.tour}
             className={cn(
               'rounded-lg px-3 py-2 text-sm transition-colors',
               active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground',

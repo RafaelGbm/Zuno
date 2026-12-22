@@ -1,9 +1,12 @@
+import { Compass } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PlanEditor } from '@/components/plan/plan-editor';
 import { WhatIfCard } from '@/components/plan/what-if-card';
 import { RemindersCard } from '@/components/reminders/reminders-card';
 import { BlockSkeleton } from '@/components/tracking/block';
+import { Button } from '@/components/ui/button';
+import { restartTour } from '@/lib/actions/tour';
 import { getConfiguredPlan } from '@/lib/current-plan';
 import { todayIso } from '@/lib/dates';
 import { getDb } from '@/lib/db/client';
@@ -24,12 +27,20 @@ export default async function PlanPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-3xl font-semibold tracking-tight">Seu plano</h1>
-        <p className="text-sm text-muted-foreground">
-          Mude valores, datas e a ordem das metas. As próximas entradas seguem o plano novo; o que já foi dividido
-          continua como está.
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-3xl font-semibold tracking-tight">Seu plano</h1>
+          <p className="text-sm text-muted-foreground">
+            Mude valores, datas e a ordem das metas. As próximas entradas seguem o plano novo; o que já foi dividido
+            continua como está.
+          </p>
+        </div>
+        <form action={restartTour} className="shrink-0">
+          <Button type="submit" variant="outline" size="sm" className="text-muted-foreground">
+            <Compass aria-hidden />
+            Ver o tour de novo
+          </Button>
+        </form>
       </header>
       <PlanEditor draft={draft} />
       <WhatIfCard draft={draft} fromMonth={fromMonth} />

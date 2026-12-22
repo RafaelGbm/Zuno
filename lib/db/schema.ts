@@ -81,6 +81,8 @@ export const plans = pgTable(
     remindClose: boolean().notNull().default(true),
     /** Quando a pessoa terminou as perguntas iniciais. Null = ainda não configurou o plano. */
     onboardedAt: timestamp({ withTimezone: true }),
+    /** Quando a pessoa terminou ou pulou o tour do painel. Null = o tour aparece. */
+    tourSeenAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

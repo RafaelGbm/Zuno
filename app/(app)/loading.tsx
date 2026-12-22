@@ -12,7 +12,7 @@ export default function Loading() {
         </div>
         <Skeleton className="h-12 w-full rounded-xl sm:w-32" />
       </header>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <SkeletonCard lines={4} tall />
           <SkeletonCard lines={5} />

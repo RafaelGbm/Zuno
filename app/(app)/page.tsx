@@ -12,6 +12,7 @@ import { BlockSkeleton } from '@/components/tracking/block';
 import { PreviousMonthCloseCard } from '@/components/tracking/month-close-card';
 import { PerformanceCard } from '@/components/tracking/performance-card';
 import { SpendingCard } from '@/components/tracking/spending-card';
+import { ProductTour } from '@/components/tour/product-tour';
 import { WealthCard } from '@/components/tracking/wealth-card';
 import { getConfiguredPlan } from '@/lib/current-plan';
 import { loadDashboard } from '@/lib/dashboard/load';
@@ -43,22 +44,34 @@ export default async function DashboardPage() {
         <PreviousMonthCloseCard plan={plan} month={addMonths(view.month, -1)} />
       </Suspense>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <CurrentGoalCard goal={view.currentGoal} position={goalPosition} total={view.timeline.length} />
-          <MonthDivisionCard view={view} />
-          <MonthlyTipsCard tips={view.tips} market={view.market} />
+          <div data-tour="meta">
+            <CurrentGoalCard goal={view.currentGoal} position={goalPosition} total={view.timeline.length} />
+          </div>
+          <div data-tour="divisao">
+            <MonthDivisionCard view={view} />
+          </div>
+          <div data-tour="dicas">
+            <MonthlyTipsCard tips={view.tips} market={view.market} />
+          </div>
           <PendingCard items={view.pending} month={view.month} />
-          <Suspense fallback={<BlockSkeleton label="Patrimônio" lines={2} chart />}>
-            <WealthCard plan={plan} today={today} />
-          </Suspense>
+          <div data-tour="patrimonio">
+            <Suspense fallback={<BlockSkeleton label="Patrimônio" lines={2} chart />}>
+              <WealthCard plan={plan} today={today} />
+            </Suspense>
+          </div>
         </div>
         <div className="flex flex-col gap-4">
-          <EmergencyCard emergency={view.emergency} />
+          <div data-tour="reserva">
+            <EmergencyCard emergency={view.emergency} />
+          </div>
           <Suspense fallback={<BlockSkeleton label="Quanto gastou" lines={3} />}>
             <SpendingCard plan={plan} month={view.month} />
           </Suspense>
-          <PortfolioCard portfolio={view.portfolio} />
+          <div data-tour="carteira">
+            <PortfolioCard portfolio={view.portfolio} />
+          </div>
           <Suspense fallback={<BlockSkeleton label="Carteira x CDI e IPCA" lines={4} />}>
             <PerformanceCard plan={plan} today={today} />
           </Suspense>
@@ -68,6 +81,9 @@ export default async function DashboardPage() {
           <GoalsTimeline timeline={view.timeline} />
         </div>
       </div>
+
+      {/* Primeira visita (ou "Ver o tour de novo" na tela Plano). */}
+      {!plan.tourSeenAt && <ProductTour />}
     </main>
   );
 }

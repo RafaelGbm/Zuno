@@ -40,7 +40,7 @@ export function ReceiveSheet({ defaults }: { defaults: ReceiveDefaults }) {
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
-        <Button size="xl" className="w-full font-semibold sm:w-auto">
+        <Button size="xl" className="w-full font-semibold sm:w-auto" data-tour="recebi">
           <Banknote aria-hidden />
           Recebi
         </Button>

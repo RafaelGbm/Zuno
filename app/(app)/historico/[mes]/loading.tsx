@@ -12,7 +12,7 @@ export default function Loading() {
           <Skeleton className="h-9 w-9 rounded-full" />
         </div>
       </header>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }, (_, index) => (
           <Card key={index}>
             <CardContent className="flex flex-col gap-3">

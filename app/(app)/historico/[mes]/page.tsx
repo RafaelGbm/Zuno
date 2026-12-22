@@ -68,7 +68,7 @@ export default async function HistoryMonthPage({ params }: PageProps<'/historico
         </div>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Suspense fallback={<BlockSkeleton label="Fechamento do mês" lines={5} />}>
             <CloseCard plan={plan} month={month} />

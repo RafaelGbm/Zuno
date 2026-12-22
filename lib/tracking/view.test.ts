@@ -21,6 +21,7 @@ const PLAN: PlanRow = {
   remindPayday: true,
   remindClose: true,
   onboardedAt: NOW,
+  tourSeenAt: null,
   createdAt: NOW,
   updatedAt: NOW,
 };
