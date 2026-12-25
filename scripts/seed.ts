@@ -27,7 +27,7 @@ async function findUserId(admin: Pick<SupabaseClient, 'auth'>, email: string): P
 async function main() {
   const url = requireEnv('NEXT_PUBLIC_SUPABASE_URL');
   const secretKey = requireEnv('SUPABASE_SECRET_KEY');
-  const email = requireEnv('ALLOWED_EMAIL');
+  const email = requireEnv('SEED_USER_EMAIL');
 
   const admin = createClient(url, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
 

@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { CircleCheck, KeyRound, TriangleAlert } from 'lucide-react';
 import { BlockError, tryLoad } from '@/components/tracking/block';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,10 +22,15 @@ export async function ConnectedAccountsCard({ status }: { status: string | null 
   const loaded = await tryLoad('contas conectadas', async () => {
     const supabase = await createSupabaseServerClient();
     const [enabled, identities] = await Promise.all([getEnabledProviders(), supabase.auth.getUserIdentities()]);
+    // Sessão encerrada em outro lugar (o token ainda vale por até 1 hora): não é falha do app.
+    if (identities.error && isAuthSessionMissingError(identities.error)) return null;
     if (identities.error) throw identities.error;
     return { enabled, identities: identities.data.identities };
   });
   if (!loaded.ok) return <BlockError title="Contas conectadas" />;
+  if (!loaded.value) {
+    return <BlockError title="Contas conectadas" message="Sua sessão terminou. Saia e entre de novo para ver as contas conectadas." />;
+  }
   const { enabled, identities } = loaded.value;
 
   const rows = OAUTH_PROVIDERS.map((provider) => {

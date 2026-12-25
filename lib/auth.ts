@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
-import { isAllowedEmail } from './supabase/env';
 import { createSupabaseServerClient } from './supabase/server';
 
 export interface SessionUser {
@@ -14,7 +13,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   const email = typeof claims?.email === 'string' ? claims.email : null;
-  if (!claims?.sub || !email || !isAllowedEmail(email)) return null;
+  if (!claims?.sub || !email) return null;
   return { id: claims.sub, email };
 });
 

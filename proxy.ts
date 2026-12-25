@@ -1,13 +1,14 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { isAllowedEmail, supabaseEnvOrNull } from './lib/supabase/env';
+import { supabaseEnvOrNull } from './lib/supabase/env';
 
-// /auth/callback: volta do Google, ainda sem sessão (a rota cria a sessão).
-const PUBLIC_PATHS = ['/login', '/offline', '/auth/callback'];
+// /auth/callback (Google) e /auth/confirm (links de e-mail) criam a sessão, então chegam sem ela.
+const PUBLIC_PATHS = ['/login', '/cadastro', '/esqueci-senha', '/offline', '/auth/callback', '/auth/confirm'];
+/** Telas de quem está deslogado: com sessão, vão para o painel. */
+const SIGNED_OUT_ONLY = ['/login', '/cadastro', '/esqueci-senha'];
 
 /**
- * Renova a sessão do Supabase a cada requisição e manda para /login quem não
- * está autenticado (ou não é o e-mail autorizado).
+ * Renova a sessão do Supabase a cada requisição e manda para /login quem não está autenticado.
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -33,8 +34,7 @@ export async function proxy(request: NextRequest) {
 
   // getClaims valida o JWT; não troque por getSession (que confia no cookie).
   const { data } = await supabase.auth.getClaims();
-  const email = typeof data?.claims.email === 'string' ? data.claims.email : null;
-  const authenticated = Boolean(data?.claims.sub) && isAllowedEmail(email);
+  const authenticated = Boolean(data?.claims.sub);
 
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -45,7 +45,7 @@ export async function proxy(request: NextRequest) {
     loginUrl.search = '';
     return NextResponse.redirect(loginUrl);
   }
-  if (authenticated && pathname === '/login') {
+  if (authenticated && SIGNED_OUT_ONLY.includes(pathname)) {
     const home = request.nextUrl.clone();
     home.pathname = '/';
     home.search = '';

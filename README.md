@@ -17,23 +17,27 @@ npm install
 npx supabase start              # primeira vez baixa as imagens (alguns minutos)
 cp .env.example .env.local      # preencha com os valores de `npx supabase status`
 npm run db:migrate              # cria as tabelas
-npm run db:seed                 # cria seu usuário (ALLOWED_EMAIL + SEED_USER_PASSWORD)
+npm run db:seed                 # opcional: cria um usuário já confirmado (SEED_USER_EMAIL + SEED_USER_PASSWORD)
 npm run dev -- --port 3100
 ```
 
-Abra http://localhost:3100 e entre com o `ALLOWED_EMAIL` e a `SEED_USER_PASSWORD` do `.env.local`. O primeiro acesso abre as perguntas iniciais (`/comecar`).
-Não há tela de cadastro: o app é de um usuário só, e o cadastro público fica desligado no Supabase.
+Abra http://localhost:3100 e crie uma conta em "Criar conta" (o e-mail de confirmação cai no Mailpit: http://127.0.0.1:54324), ou entre com o `SEED_USER_EMAIL` e a `SEED_USER_PASSWORD` do `.env.local`. O primeiro acesso abre as perguntas iniciais (`/comecar`).
+Qualquer pessoa cria conta em /cadastro e confirma pelo e-mail. Cada conta tem o próprio plano; uma conta nunca enxerga os dados de outra.
 
 No celular (mesma rede Wi-Fi), use o endereço "Network" que o `npm run dev` mostra. Para instalar como app, o PWA precisa de HTTPS: use o deploy na nuvem.
 
 ## Supabase na nuvem
 
-1. Crie um projeto em supabase.com. Em **Authentication → Sign In / Providers**, desligue "Allow new users to sign up".
+1. Crie um projeto em supabase.com. Em **Authentication**:
+   - **Sign In / Providers**: deixe "Allow new users to sign up" e "Confirm email" ligados.
+   - **URL Configuration**: Site URL = endereço do app (ex.: `https://zuno.vercel.app`) e, em Redirect URLs, `https://zuno.vercel.app/**`.
+   - **Emails**: cole os modelos de `supabase/templates/` (confirmação e redefinição de senha), com os mesmos assuntos do `supabase/config.jsonc`.
+   - **SMTP**: o envio grátis do Supabase só entrega para membros do seu time no Supabase. Para outras pessoas receberem os e-mails, configure um SMTP próprio (ex.: Resend com um domínio seu).
 2. Preencha o `.env.local` (ou as variáveis da Vercel) com:
    - `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys)
-   - `SUPABASE_SECRET_KEY` (só para o seed)
+   - `SUPABASE_SECRET_KEY` (excluir conta e seed)
    - `DATABASE_URL`: connection string do **pooler em modo transação** (porta 6543)
-   - `ALLOWED_EMAIL` e `SEED_USER_PASSWORD`
+   - `SEED_USER_EMAIL` e `SEED_USER_PASSWORD` (opcionais)
 3. `npm run db:migrate` e `npm run db:seed`.
 
 ## Testes

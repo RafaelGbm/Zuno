@@ -1,6 +1,7 @@
 import { Compass } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { AccountCard } from '@/components/auth/account-card';
 import { ConnectedAccountsCard } from '@/components/auth/connected-accounts-card';
 import { PlanEditor } from '@/components/plan/plan-editor';
 import { WhatIfCard } from '@/components/plan/what-if-card';
@@ -20,8 +21,8 @@ export const metadata: Metadata = { title: 'Plano' };
 
 export default async function PlanPage({ searchParams }: PageProps<'/plano'>) {
   const plan = await getConfiguredPlan();
-  // Resultado de conectar/desconectar a conta Google (volta com ?conta=...).
-  const conta = (await searchParams).conta;
+  // Resultado de conectar/desconectar a conta Google (?conta=...) e de trocar a senha (?senha=alterada).
+  const { conta, senha } = await searchParams;
   const accountStatus = typeof conta === 'string' ? conta : null;
   const db = getDb();
   const [bundle, ledger] = await Promise.all([loadPlanBundle(db, plan), loadLedger(db, plan.id)]);
@@ -53,6 +54,9 @@ export default async function PlanPage({ searchParams }: PageProps<'/plano'>) {
       </Suspense>
       <Suspense fallback={<BlockSkeleton label="Contas conectadas" lines={3} />}>
         <ConnectedAccountsCard status={accountStatus} />
+      </Suspense>
+      <Suspense fallback={<BlockSkeleton label="Sua conta" lines={2} />}>
+        <AccountCard passwordChanged={senha === 'alterada'} />
       </Suspense>
     </main>
   );

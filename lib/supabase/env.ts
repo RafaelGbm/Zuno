@@ -15,9 +15,9 @@ export function supabaseEnv(): { url: string; publishableKey: string } {
   return env;
 }
 
-/** E-mail autorizado a entrar no app (uso pessoal). Comparação sem diferenciar maiúsculas. */
-export function isAllowedEmail(email: string | null | undefined): boolean {
-  const allowed = process.env.ALLOWED_EMAIL?.trim().toLowerCase();
-  if (!allowed) return false;
-  return email?.trim().toLowerCase() === allowed;
+/** Chave secreta (só servidor): excluir conta e o `npm run db:seed`. */
+export function supabaseSecretKey(): string {
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!key) throw new Error('SUPABASE_SECRET_KEY não configurada. Veja .env.example.');
+  return key;
 }

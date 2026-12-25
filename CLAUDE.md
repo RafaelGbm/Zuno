@@ -26,7 +26,7 @@ App pessoal (PWA) que aplica um plano financeiro. Quando o salário cai, o usuá
 | `npm run test:db` | Integração contra o Supabase local (lê `.env.local`; cria e apaga um usuário temporário) |
 | `npm run db:generate -- --name <nome>` | Gera migration a partir de `lib/db/schema.ts` |
 | `npm run db:migrate` | Aplica as migrations no `DATABASE_URL` |
-| `npm run db:seed` | Cria o usuário do `ALLOWED_EMAIL` (se não existir) e o plano padrão |
+| `npm run db:seed` | Cria o usuário do `SEED_USER_EMAIL`, já confirmado (se não existir), e um plano vazio |
 | `npm run db:studio` | Drizzle Studio |
 | `npx supabase start` / `stop` / `status` | Supabase local (precisa do Docker Desktop aberto). Studio em http://127.0.0.1:54323 |
 
@@ -45,7 +45,7 @@ Esta versão difere do que costuma estar nos exemplos. Na dúvida, leia `node_mo
 
 ## Estrutura
 
-- `app/`: rotas (App Router). `(app)/` telas logadas (painel e `/plano`), `(setup)/comecar` (perguntas iniciais), `(auth)/login`, `manifest.ts`, ícones e `offline/`. Server Components por padrão; `"use client"` só onde há interação.
+- `app/`: rotas (App Router). `(app)/` telas logadas (painel e `/plano`), `(setup)/comecar` (perguntas iniciais), `(auth)/` (login, cadastro, esqueci-senha, nova-senha), `auth/callback` (Google) e `auth/confirm` (links de e-mail), `manifest.ts`, ícones e `offline/`. Server Components por padrão; `"use client"` só onde há interação.
 - `components/ui/`: shadcn/ui (+ `meter.tsx`, `money-input.tsx`). `components/<área>/`: componentes de domínio. `components/plan/` tem os editores de cada parte do plano, usados pelas perguntas iniciais (`components/onboarding/`) e pela tela Plano.
 - `lib/engine/`: **motor de divisão e de dicas. Funções puras, sem I/O.**
 - `lib/market/`: dados de mercado (BCB SGS, brapi.dev) com cache diário em `market_snapshots` (Fase 2).

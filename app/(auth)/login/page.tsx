@@ -1,33 +1,34 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { LoginForm } from '@/components/auth/login-form';
+import { LoginNotice } from '@/components/auth/login-notice';
 import { OAuthButtons, OAuthButtonsSkeleton } from '@/components/auth/oauth-buttons';
-import { OAuthErrorNotice } from '@/components/auth/oauth-error-notice';
 
 export const metadata: Metadata = { title: 'Entrar' };
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-8 px-6 py-10">
-      <div className="flex flex-col gap-2">
-        <p className="flex items-center gap-2 text-sm font-medium text-primary">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-            Z
-          </span>
-          Zuno
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">Para onde vai cada real.</h1>
-        <p className="text-sm text-muted-foreground">Entre para ver a divisão do mês e onde investir.</p>
-      </div>
-      <div className="flex flex-col gap-4">
-        <Suspense fallback={null}>
-          <OAuthErrorNotice />
-        </Suspense>
-        <Suspense fallback={<OAuthButtonsSkeleton />}>
-          <OAuthButtons />
-        </Suspense>
-        <LoginForm />
-      </div>
-    </main>
+    <AuthShell
+      title="Para onde vai cada real."
+      description="Entre para ver a divisão do mês e onde investir."
+      footer={
+        <>
+          Ainda não tem conta?{' '}
+          <Link href="/cadastro" className="font-medium text-primary underline-offset-4 hover:underline">
+            Criar conta
+          </Link>
+        </>
+      }
+    >
+      <Suspense fallback={null}>
+        <LoginNotice />
+      </Suspense>
+      <Suspense fallback={<OAuthButtonsSkeleton />}>
+        <OAuthButtons />
+      </Suspense>
+      <LoginForm />
+    </AuthShell>
   );
 }
